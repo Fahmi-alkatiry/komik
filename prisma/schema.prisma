@@ -1,0 +1,83 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+datasource db {
+  provider = "mysql" // atau mysql
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Manga {
+  id                 Int     @id @default(autoincrement())
+  manga_id           String  @unique @default(uuid())
+  title              String
+  alternative_title  String?
+  description        String? @db.Text
+  cover_image_url    String?
+  cover_portrait_url String?
+  release_year       String?
+  status             Int     @default(1) // 1: Ongoing, 3: Completed, dll
+  country_id         String? @default("JP")
+  view_count         Int     @default(0)
+  user_rate          Float   @default(0)
+  is_recommended     Boolean @default(false)
+  rank               Int     @default(9999)
+
+  // Taxonomy (Simplified for brevity, can be Many-to-Many models)
+  format String? // Manga, Manhwa, Manhua
+  type   String? // Project, Mirror
+
+  genres   Genre[]
+  authors  Author[]
+  artists  Artist[]
+  chapters Chapter[]
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+
+model Chapter {
+  id             Int      @id @default(autoincrement())
+  chapter_id     String   @unique @default(uuid())
+  chapter_number Float
+  chapter_title  String?
+  view_count     Int      @default(0)
+  release_date   DateTime @default(now())
+
+  manga    Manga  @relation(fields: [manga_id], references: [manga_id])
+  manga_id String
+
+  images ChapterImage[]
+}
+
+model ChapterImage {
+  id         Int     @id @default(autoincrement())
+  image_url  String
+  chapter    Chapter @relation(fields: [chapter_id], references: [chapter_id])
+  chapter_id String
+}
+
+// Model untuk Many-to-Many
+model Genre {
+  id     Int     @id @default(autoincrement())
+  name   String  @unique
+  mangas Manga[]
+}
+
+model Author {
+  id     Int     @id @default(autoincrement())
+  name   String  @unique
+  mangas Manga[]
+}
+
+model Artist {
+  id     Int     @id @default(autoincrement())
+  name   String  @unique
+  mangas Manga[]
+}
