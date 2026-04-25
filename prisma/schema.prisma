@@ -38,6 +38,9 @@ model Manga {
   artists  Artist[]
   chapters Chapter[]
 
+  bookmarks Bookmark[]
+  histories History[]
+
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 }
@@ -50,16 +53,17 @@ model Chapter {
   view_count     Int      @default(0)
   release_date   DateTime @default(now())
 
-  manga    Manga  @relation(fields: [manga_id], references: [manga_id])
+  manga    Manga  @relation(fields: [manga_id], references: [manga_id], onDelete: Cascade)
   manga_id String
 
-  images ChapterImage[]
+  images    ChapterImage[]
+  histories History[]
 }
 
 model ChapterImage {
   id         Int     @id @default(autoincrement())
   image_url  String
-  chapter    Chapter @relation(fields: [chapter_id], references: [chapter_id])
+  chapter    Chapter @relation(fields: [chapter_id], references: [chapter_id], onDelete: Cascade)
   chapter_id String
 }
 
@@ -80,4 +84,44 @@ model Artist {
   id     Int     @id @default(autoincrement())
   name   String  @unique
   mangas Manga[]
+}
+
+model User {
+  id         Int      @id @default(autoincrement())
+  user_id    String   @unique @default(uuid())
+  email      String   @unique
+  password   String
+  username   String   @unique
+  role       String   @default("user") // admin, user
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  bookmarks Bookmark[]
+  histories History[]
+}
+
+model Bookmark {
+  id         Int      @id @default(autoincrement())
+  user_id    String
+  manga_id   String
+  created_at DateTime @default(now())
+
+  user  User  @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+  manga Manga @relation(fields: [manga_id], references: [manga_id], onDelete: Cascade)
+
+  @@unique([user_id, manga_id]) // Satu user hanya bisa bookmark satu manga sekali
+}
+
+model History {
+  id             Int      @id @default(autoincrement())
+  user_id        String
+  manga_id       String
+  chapter_id     String
+  last_read_date DateTime @updatedAt
+
+  user    User    @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+  manga   Manga   @relation(fields: [manga_id], references: [manga_id], onDelete: Cascade)
+  chapter Chapter @relation(fields: [chapter_id], references: [chapter_id], onDelete: Cascade)
+
+  @@unique([user_id, manga_id]) // Hanya simpan history chapter terakhir per manga untuk tiap user
 }

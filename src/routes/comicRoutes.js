@@ -14,7 +14,7 @@ router.get('/detail', comicController.getDetail);
 router.get('/chapterlist', comicController.getChapterList);
 router.get('/getimage', comicController.getImages);
 
-
+router.post('/addview', comicController.addView); // Endpoint otomatis view count
 router.post('/', comicController.createManga); // Endpoint untuk tambah komik baru
 
 export default router;
